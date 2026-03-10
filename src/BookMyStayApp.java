@@ -1,95 +1,99 @@
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
-/**
- * RoomInventory
- *
- * This class manages the centralized inventory of rooms
- * using a HashMap. It acts as the single source of truth
- * for room availability in the system.
- *
- * @author Student
- * @version 3.0
- */
-class RoomInventory {
+// Room domain object
+class Room {
+    private String type;
+    private double price;
+    private List<String> amenities;
 
-    // HashMap storing room type and available room count
-    private Map<String, Integer> inventory;
-
-    /**
-     * Constructor initializes room availability.
-     */
-    public RoomInventory() {
-        inventory = new HashMap<>();
-
-        // Initial room availability
-        inventory.put("Single Room", 5);
-        inventory.put("Double Room", 3);
-        inventory.put("Suite Room", 2);
+    public Room(String type, double price, List<String> amenities) {
+        this.type = type;
+        this.price = price;
+        this.amenities = new ArrayList<>(amenities);
     }
 
-    /**
-     * Get availability of a specific room type.
-     */
-    public int getAvailability(String roomType) {
-        return inventory.getOrDefault(roomType, 0);
+    public String getType() {
+        return type;
     }
 
-    /**
-     * Update room availability.
-     */
-    public void updateAvailability(String roomType, int newCount) {
-        inventory.put(roomType, newCount);
+    public double getPrice() {
+        return price;
     }
 
-    /**
-     * Display full inventory state.
-     */
-    public void displayInventory() {
-        System.out.println("\nCurrent Room Inventory:");
+    public List<String> getAmenities() {
+        return Collections.unmodifiableList(amenities);
+    }
 
-        for (Map.Entry<String, Integer> entry : inventory.entrySet()) {
-            System.out.println(entry.getKey() + " : " + entry.getValue() + " rooms available");
+    public void displayRoomDetails() {
+        System.out.println("Room Type: " + type);
+        System.out.println("Price: $" + price);
+        System.out.println("Amenities: " + String.join(", ", amenities));
+        System.out.println("---------------------------");
+    }
+}
+
+// Centralized inventory
+class Inventory {
+    private Map<Room, Integer> roomInventory;
+
+    public Inventory() {
+        roomInventory = new HashMap<>();
+    }
+
+    public void addRoom(Room room, int count) {
+        roomInventory.put(room, count);
+    }
+
+    // Read-only method for Use Case 4
+    public Map<Room, Integer> getAvailableRooms() {
+        Map<Room, Integer> availableRooms = new HashMap<>();
+        for (Map.Entry<Room, Integer> entry : roomInventory.entrySet()) {
+            if (entry.getValue() > 0) { // Only include rooms with availability > 0
+                availableRooms.put(entry.getKey(), entry.getValue());
+            }
+        }
+        return availableRooms;
+    }
+}
+
+// Search service (read-only)
+class SearchService {
+    private Inventory inventory;
+
+    public SearchService(Inventory inventory) {
+        this.inventory = inventory;
+    }
+
+    public void searchAvailableRooms() {
+        Map<Room, Integer> availableRooms = inventory.getAvailableRooms();
+        if (availableRooms.isEmpty()) {
+            System.out.println("No rooms available at the moment.");
+            return;
+        }
+
+        System.out.println("Available Rooms:");
+        for (Room room : availableRooms.keySet()) {
+            room.displayRoomDetails();
         }
     }
 }
 
-/**
- * UseCase3InventorySetup
- *
- * Demonstrates centralized room inventory management
- * using HashMap as a single source of truth.
- *
- * @author Student
- * @version 3.1
- */
-public class BookMyStayApp {
-
+// Driver class for Use Case 4
+public class BookMyStayApp{
     public static void main(String[] args) {
+        // Initialize inventory
+        Inventory inventory = new Inventory();
 
-        System.out.println("====================================");
-        System.out.println("      Book My Stay Application");
-        System.out.println("      Version: 3.1");
-        System.out.println("====================================");
+        Room deluxe = new Room("Deluxe", 150.0, Arrays.asList("WiFi", "TV", "Mini Fridge"));
+        Room suite = new Room("Suite", 250.0, Arrays.asList("WiFi", "TV", "Mini Fridge", "Balcony"));
+        Room standard = new Room("Standard", 100.0, Arrays.asList("WiFi", "TV"));
 
-        // Initialize centralized inventory
-        RoomInventory inventory = new RoomInventory();
+        inventory.addRoom(deluxe, 5);
+        inventory.addRoom(suite, 0); // Unavailable room
+        inventory.addRoom(standard, 3);
 
-        // Display initial inventory
-        inventory.displayInventory();
-
-        // Retrieve availability example
-        System.out.println("\nChecking availability for Single Room...");
-        int singleRooms = inventory.getAvailability("Single Room");
-        System.out.println("Available Single Rooms: " + singleRooms);
-
-        // Update availability example
-        System.out.println("\nUpdating availability after booking...");
-        inventory.updateAvailability("Single Room", singleRooms - 1);
-
-        // Display updated inventory
-        inventory.displayInventory();
-
-        System.out.println("\nApplication terminated successfully.");
+        // Search for available rooms
+        SearchService searchService = new SearchService(inventory);
+        searchService.searchAvailableRooms();
     }
 }
