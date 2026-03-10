@@ -1,73 +1,67 @@
-abstract class Room {
-
-    // Encapsulated attributes
-    private String roomType;
-    private int numberOfBeds;
-    private double pricePerNight;
-
-
-    public Room(String roomType, int numberOfBeds, double pricePerNight) {
-        this.roomType = roomType;
-        this.numberOfBeds = numberOfBeds;
-        this.pricePerNight = pricePerNight;
-    }
-
-
-    public String getRoomType() {
-        return roomType;
-    }
-
-    public int getNumberOfBeds() {
-        return numberOfBeds;
-    }
-
-    public double getPricePerNight() {
-        return pricePerNight;
-    }
-
-    // Method to display room details
-    public void displayRoomDetails() {
-        System.out.println("Room Type: " + roomType);
-        System.out.println("Beds: " + numberOfBeds);
-        System.out.println("Price per Night: $" + pricePerNight);
-    }
-}
-
-class SingleRoom extends Room {
-
-    public SingleRoom() {
-        super("Single Room", 1, 1000.0);
-    }
-}
-
-
-class DoubleRoom extends Room {
-
-    public DoubleRoom() {
-        super("Double Room", 2, 1800.0);
-    }
-}
+import java.util.HashMap;
+import java.util.Map;
 
 /**
- * Represents a Suite Room type.
+ * RoomInventory
+ *
+ * This class manages the centralized inventory of rooms
+ * using a HashMap. It acts as the single source of truth
+ * for room availability in the system.
  *
  * @author Student
- * @version 2.0
+ * @version 3.0
  */
-class SuiteRoom extends Room {
+class RoomInventory {
 
-    public SuiteRoom() {
-        super("Suite Room", 3, 3500.0);
+    // HashMap storing room type and available room count
+    private Map<String, Integer> inventory;
+
+    /**
+     * Constructor initializes room availability.
+     */
+    public RoomInventory() {
+        inventory = new HashMap<>();
+
+        // Initial room availability
+        inventory.put("Single Room", 5);
+        inventory.put("Double Room", 3);
+        inventory.put("Suite Room", 2);
+    }
+
+    /**
+     * Get availability of a specific room type.
+     */
+    public int getAvailability(String roomType) {
+        return inventory.getOrDefault(roomType, 0);
+    }
+
+    /**
+     * Update room availability.
+     */
+    public void updateAvailability(String roomType, int newCount) {
+        inventory.put(roomType, newCount);
+    }
+
+    /**
+     * Display full inventory state.
+     */
+    public void displayInventory() {
+        System.out.println("\nCurrent Room Inventory:");
+
+        for (Map.Entry<String, Integer> entry : inventory.entrySet()) {
+            System.out.println(entry.getKey() + " : " + entry.getValue() + " rooms available");
+        }
     }
 }
+
 /**
- * UseCase2RoomInitialization
+ * UseCase3InventorySetup
  *
- * Demonstrates creation of different room types and
- * static availability representation.
+ * Demonstrates centralized room inventory management
+ * using HashMap as a single source of truth.
  *
  * @author Student
- * @version 2.1
+ * @version 3.1
  */
 public class BookMyStayApp {
 
@@ -75,31 +69,26 @@ public class BookMyStayApp {
 
         System.out.println("====================================");
         System.out.println("      Book My Stay Application");
-        System.out.println("      Version: 2.1");
+        System.out.println("      Version: 3.1");
         System.out.println("====================================");
 
-        // Creating room objects (Polymorphism)
-        Room singleRoom = new SingleRoom();
-        Room doubleRoom = new DoubleRoom();
-        Room suiteRoom = new SuiteRoom();
+        // Initialize centralized inventory
+        RoomInventory inventory = new RoomInventory();
 
-        // Static availability variables
-        int singleRoomAvailable = 5;
-        int doubleRoomAvailable = 3;
-        int suiteRoomAvailable = 2;
+        // Display initial inventory
+        inventory.displayInventory();
 
-        // Display room details
-        System.out.println("\nSingle Room Details:");
-        singleRoom.displayRoomDetails();
-        System.out.println("Available Rooms: " + singleRoomAvailable);
+        // Retrieve availability example
+        System.out.println("\nChecking availability for Single Room...");
+        int singleRooms = inventory.getAvailability("Single Room");
+        System.out.println("Available Single Rooms: " + singleRooms);
 
-        System.out.println("\nDouble Room Details:");
-        doubleRoom.displayRoomDetails();
-        System.out.println("Available Rooms: " + doubleRoomAvailable);
+        // Update availability example
+        System.out.println("\nUpdating availability after booking...");
+        inventory.updateAvailability("Single Room", singleRooms - 1);
 
-        System.out.println("\nSuite Room Details:");
-        suiteRoom.displayRoomDetails();
-        System.out.println("Available Rooms: " + suiteRoomAvailable);
+        // Display updated inventory
+        inventory.displayInventory();
 
         System.out.println("\nApplication terminated successfully.");
     }
